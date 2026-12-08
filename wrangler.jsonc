@@ -1,0 +1,11 @@
+{
+  "name": "rastro",
+  "main": "worker/index.mjs",
+  "compatibility_date": "2025-06-01",
+  "assets": {
+    "directory": "./docs",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": { "enabled": false }
+}

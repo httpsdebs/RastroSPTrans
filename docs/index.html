@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore os trajetos, os intervalos e as últimas posições dos ônibus da cidade de São Paulo.">
+  <meta name="rastro-worker" content="">
+  <meta name="rastro-carto-key" content="">
+  <meta name="theme-color" content="#07090e">
+  <title>Rastro · Ônibus de São Paulo</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="./style.css">
+
+</head>
+<body>
+  <a class="skip" href="#frota">Pular para a tabela de ônibus</a>
+  <header class="top">
+    <a class="brand" href="./"><span aria-hidden="true">☄</span> Rastro</a>
+    <div class="location">São Paulo <span aria-hidden="true">/</span> Mobilidade urbana</div>
+    <div class="top-actions">
+      <div id="status" class="status" role="status">Carregando malha GTFS…</div>
+      <button id="method-button" type="button" aria-haspopup="dialog">Arquitetura</button>
+    </div>
+  </header>
+  <main>
+    <section class="map-section" aria-labelledby="map-title">
+      <div class="stage">
+        <div id="map" role="region" aria-label="Mapa de ônibus de São Paulo"></div>
+        <div id="map-selection" class="map-selection" hidden aria-hidden="true"></div>
+        <div class="map-caption">
+          <span id="terrain">Traçados da SPTrans</span>
+          <div class="legend" aria-label="Legenda de velocidade"><span><i></i> Livre</span><span><i></i> Moderado</span><span><i></i> Lento</span></div>
+        </div>
+        <div class="map-views" role="group" aria-label="Atalhos de câmera">
+          <button type="button" data-camera="geral" aria-pressed="false">São Paulo · Geral</button>
+          <button type="button" data-camera="leste" aria-pressed="true">Zona Leste <span>· Itaquera · Tatuapé · Sapopemba</span></button>
+          <button type="button" data-camera="radial" aria-pressed="false">Radial Leste e Centro</button>
+          <button type="button" data-camera="sul" aria-pressed="false">Eixo Paulista / Sul</button>
+        </div>
+        <div class="motion-controls" role="group" aria-label="Movimento e relógio do mapa">
+          <button type="button" id="movement" aria-pressed="false">Pausar</button>
+          <button type="button" id="playback" aria-pressed="false">1× Ao vivo</button>
+          <time id="operational-clock" aria-label="Hora de São Paulo">São Paulo</time>
+        </div>
+        <div class="zoom" role="group" aria-label="Controles do mapa">
+          <button id="camera-2d" type="button" aria-label="Vista de cima em 2D" aria-pressed="false">2D Topo</button>
+          <button id="camera-3d" type="button" aria-label="Vista inclinada em 3D" aria-pressed="true">3D Inclinado</button>
+          <button id="zoom-in" type="button" aria-label="Aproximar">+</button>
+          <button id="zoom-out" type="button" aria-label="Afastar">−</button>
+          <button id="reset" type="button" aria-label="Recentralizar mapa">◎</button>
+        </div>
+      </div>
+      <aside class="drawer">
+        <div class="intro">
+          <h1 id="map-title"><span id="map-title-name">Zona Leste</span><span id="map-title-accent"> em rede.</span></h1>
+          <button id="drawer-toggle" type="button" aria-expanded="true" aria-controls="drawer-content">Recolher painel</button>
+        </div>
+        <div id="drawer-content" class="drawer-content">
+          <p class="notice" id="notice">Abrindo trajetos e paradas da SPTrans.</p>
+          <div class="filters">
+            <label class="search-label">Buscar linha <input id="line-search" type="search" placeholder="Número ou nome"></label>
+            <label>Corredor ou linha <select id="linha"><option value="">Todas as linhas</option></select></label>
+            <label>Corredor <select id="corridor"><option value="">Todos</option></select></label>
+            <label>Zona aproximada <select id="zona"><option value="">Todas as zonas</option><option>Centro</option><option>Norte</option><option>Sul</option><option>Leste</option><option>Oeste</option><option>Inter-regional</option></select></label>
+            <label>Tipo <select id="route-type"><option value="">Todos os tipos</option><option value="estrutural">Estrutural / Corredor</option><option value="local">Local / Bairro</option></select></label>
+          </div>
+          <div class="metrics" aria-label="Medidas aproximadas" aria-live="polite">
+            <div><strong id="count">—</strong><span id="fleet-label">Ônibus monitorados</span></div>
+            <div><strong id="mean">—</strong><span id="speed-label">Velocidade média</span></div>
+            <div><strong id="headway">—</strong><span>Intervalo médio (headway)</span><small id="headway-note">Intervalo indisponível</small></div>
+            <div><strong id="network-length">—</strong><span>Extensão da malha</span></div>
+          </div>
+          <p class="muted fine">Medidas aproximadas · <span id="sample-size">0</span> ônibus com cálculo de velocidade</p>
+          <div id="detail" class="detail" aria-live="polite">Selecione um ônibus no mapa ou na tabela.</div>
+          <section class="analysis" aria-labelledby="zones-title">
+            <h2 id="zones-title">Velocidade por corredor</h2>
+            <div id="zones">Aguardando posições da frota.</div>
+          </section>
+          <section class="analysis" aria-labelledby="profile-title">
+            <h2 id="profile-title">Velocidade e intervalo por corredor</h2>
+            <p class="profile-scale"><span>Velocidade · até 60 km/h</span><span>Intervalo · até 30 min</span></p>
+            <div id="profile">Aguardando dados de operação.</div>
+          </section>
+        </div>
+      </aside>
+    </section>
+    <section class="fleet" id="frota" aria-labelledby="fleet-title" tabindex="-1">
+      <header><div><h2 id="fleet-title">Frota observada</h2><p>Os filtros do mapa também valem para a tabela.</p></div><span id="summary"></span></header>
+      <details class="line-counts"><summary>Ônibus observados por linha</summary><p id="line-counts" class="fine"></p></details>
+      <div class="scroll" tabindex="0" role="region" aria-label="Tabela de frota">
+        <table role="table">
+          <caption class="sr">Ônibus observados e velocidade aproximada</caption>
+          <thead role="rowgroup"><tr role="row">
+            <th role="columnheader" scope="col"><button data-sort="id">Ônibus</button></th>
+            <th role="columnheader" scope="col" aria-sort="ascending"><button data-sort="letreiro">Linha</button></th>
+            <th role="columnheader" scope="col"><button data-sort="sentido">Sentido</button></th>
+            <th role="columnheader" scope="col"><button data-sort="zona">Zona</button></th>
+            <th role="columnheader" scope="col"><button data-sort="observado_em">Última posição</button></th>
+            <th role="columnheader" scope="col"><button data-sort="velocidade">Velocidade aprox.</button></th>
+          </tr></thead><tbody id="rows" role="rowgroup"></tbody>
+        </table>
+      </div>
+      <nav id="pagination" class="pagination" aria-label="Paginação da frota" hidden>
+        <button id="previous" type="button">Anterior</button>
+        <span id="page-info" role="status"></span>
+        <button id="next" type="button">Próxima</button>
+      </nav>
+    </section>
+  </main>
+  <footer><span>Rastro · Projeto de portfólio</span><span id="credits">Posições e itinerários · SPTrans</span></footer>
+  <dialog id="method-dialog" aria-labelledby="method-title">
+    <form method="dialog"><button type="submit">Fechar</button></form>
+    <h2 id="method-title">Arquitetura</h2>
+    <dl>
+      <dt>Posições · SPTrans Olho Vivo</dt>
+      <dd>O coletor registra o prefixo do ônibus, a linha, o sentido e a hora de cada posição. O painel mostra a hora da última coleta disponível.</dd>
+      <dt>Trajetos e horários · GTFS SPTrans</dt>
+      <dd>O mapa usa os itinerários do serviço programado. Quando há horários disponíveis, o painel identifica os intervalos programados.</dd>
+      <dt>Velocidade e intervalo</dt>
+      <dd>A velocidade usa a distância e o tempo entre posições sucessivas do mesmo ônibus. Para estimar o intervalo entre ônibus da mesma linha e sentido, o cálculo divide a distância no itinerário pela velocidade média do grupo. O intervalo programado usa as partidas entre 7h e 9h registradas no GTFS.</dd>
+      <dt>Fluidez por corredor</dt>
+      <dd>A média usa ônibus a até 150 m de uma parada da própria linha identificada no GTFS como próxima ao corredor.</dd>
+      <dt>Projeção da grade</dt>
+      <dd>Sem coleta recente, o mapa estima o andamento das viagens a partir do calendário, das partidas, da duração e do itinerário do GTFS. O deslocamento é uniforme ao longo do trajeto. O GTFS não contém prefixos de ônibus nem posições GPS.</dd>
+      <dt>Mapa e publicação</dt>
+      <dd>O MapLibre GL combina a base cartográfica escura, a malha GTFS e as posições do Olho Vivo. A coleta usa o Worker configurado ou o snapshot do GitHub Pages.</dd>
+    </dl>
+    <p>As medidas dependem da cobertura do GPS e da frequência das coletas.</p>
+  </dialog>
+  <script>
+    document.getElementById('method-button').addEventListener('click', () => {
+      document.getElementById('method-dialog').showModal();
+    });
+    const drawerToggle = document.getElementById('drawer-toggle');
+    drawerToggle.addEventListener('click', () => {
+      const expanded = drawerToggle.getAttribute('aria-expanded') !== 'true';
+      drawerToggle.setAttribute('aria-expanded', String(expanded));
+      drawerToggle.textContent = expanded ? 'Recolher painel' : 'Abrir painel';
+      document.getElementById('drawer-content').hidden = !expanded;
+    });
+  </script>
+  <script type="module">
+    if (location.protocol === 'file:') {
+      document.getElementById('status').textContent = 'Abra o Rastro pelo servidor local';
+      document.getElementById('notice').textContent = 'No terminal, execute python3 -m http.server 8080 --directory docs e abra http://localhost:8080.';
+    } else {
+      import('./app.mjs').catch(() => {
+        document.getElementById('status').textContent = 'Falha ao iniciar o painel';
+        document.getElementById('notice').textContent = 'Confira se os arquivos do site foram extraídos juntos e recarregue a página.';
+      });
+    }
+  </script>
+  <noscript><p>Ative o JavaScript para visualizar o mapa e a tabela.</p></noscript>
+</body>
+</html>
