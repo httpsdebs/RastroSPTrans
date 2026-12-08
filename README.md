@@ -12,7 +12,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 
 Abra [localhost:8000](http://127.0.0.1:8000/). O site usa HTML, CSS e JavaScript sem etapa de compilação. Mapa, fontes remotas e atualização dos dados dependem das respectivas fontes externas. A tabela continua acessível pelo teclado. Se WebGL estiver indisponível ou a opção de reduzir movimento estiver ativa, o mapa usa a vista 2D.
 
-## Fontes
+## Fontes e créditos
 
 | Fonte | O que fornece |
 | --- | --- |
@@ -60,6 +60,14 @@ node --test tests/*.test.mjs
 python3 -m pytest -q tests/test_coletar_sptrans.py
 ```
 
-Os testes do Worker substituem as respostas da SPTrans, o cache e o relógio. Nesta sessão, o sandbox bloqueou a abertura de sockets pelo servidor HTTP local, o que impediu a inspeção do console em navegador. A autenticação com chave real, a execução agendada do GitHub Actions e a publicação no Pages precisam de validação no repositório e na conta que hospedarão o projeto.
+Os testes do Worker usam respostas simuladas da SPTrans, cache e relógio controlados.
 
 O ZIP bruto `sptrans_gtfs.zip` está no `.gitignore`. O snapshot compacto em `docs/data/` pode ser versionado para o GitHub Pages.
+
+## Decisões de projeto
+
+O GTFS descreve trajetos programados e as últimas posições disponíveis complementam o mapa. O Cloudflare Worker mantém a autenticação com a SPTrans no servidor e disponibiliza as posições ao painel.
+
+## Licença
+
+Licença a definir.
