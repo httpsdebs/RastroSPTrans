@@ -8,7 +8,7 @@
   <meta name="rastro-carto-key" content="">
   <meta name="theme-color" content="#07090e">
   <title>Rastro · Ônibus de São Paulo</title>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="./style.css">
 
@@ -73,6 +73,10 @@
           </div>
           <p class="muted fine">Medidas aproximadas · <span id="sample-size">0</span> ônibus com cálculo de velocidade</p>
           <div id="detail" class="detail" aria-live="polite">Selecione um ônibus no mapa ou na tabela.</div>
+          <details id="stops" hidden>
+            <summary id="stop-label"></summary>
+            <ol id="stop-names"></ol>
+          </details>
           <section class="analysis" aria-labelledby="zones-title">
             <h2 id="zones-title">Velocidade por corredor</h2>
             <div id="zones">Aguardando posições da frota.</div>

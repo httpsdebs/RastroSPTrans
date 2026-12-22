@@ -824,3 +824,13 @@ button:disabled {
   .zoom { bottom: 8rem; }
   .motion-controls button { font-size: .72rem; }
 }
+
+#map .route-wave {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#map .route-wave[hidden] {display:none}
+button.zone-row {width:100%;padding:.5rem;text-align:left;min-height:44px;white-space:normal}
+#stops summary {cursor:pointer;padding:.65rem 0;overflow-wrap:anywhere}
+#stop-names {max-height:13rem;overflow:auto;font-size:.84rem;padding-left:2rem}
+@media (prefers-reduced-motion:no-preference) {
+  #stops[open] ol,.panel-reveal,#drawer-content:not([hidden]) {animation:open-panel .4s ease-out}
+  @keyframes open-panel {from {clip-path:inset(0 0 100% 0)} to {clip-path:inset(0)}}
+}

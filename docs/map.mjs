@@ -106,7 +106,7 @@ const speedColor = value => value < 0 ? NO_SPEED : value < 14 ? SLOW : value <= 
 function routeBounds(routes, line) {
   const bounds = [180, 90, -180, -90];
   for (const route of routes) {
-    if (!route.properties.selected || lineOf(route.properties.line) !== lineOf(line)) continue;
+    if (line && (!route.properties.selected || lineOf(route.properties.line) !== lineOf(line))) continue;
     for (const [lon, lat] of route.geometry.coordinates) {
       bounds[0] = Math.min(bounds[0], lon);
       bounds[1] = Math.min(bounds[1], lat);
@@ -247,6 +247,14 @@ function makeCanvas(container, selectBus, selectLine) {
   let routes = [];
   let drag;
 
+  function projection(width,height) {
+    const scale = Math.min(width / .32, height / .28) * scaleFactor;
+    return ([lon,lat]) => [
+      width / 2 + offset[0] + (lon - center[0]) * .917 * scale,
+      height / 2 + offset[1] - (lat - center[1]) * scale,
+    ];
+  }
+
   function render() {
     frame = 0;
     if (!ctx || document.hidden) return;
@@ -261,11 +269,7 @@ function makeCanvas(container, selectBus, selectLine) {
     }
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    const scale = Math.min(width / .32, height / .28) * scaleFactor;
-    const project = ([lon, lat]) => [
-      width / 2 + offset[0] + (lon - center[0]) * .917 * scale,
-      height / 2 + offset[1] - (lat - center[1]) * scale,
-    ];
+    const project = projection(width,height);
 
     function stroke(points, color, opacity, width) {
       ctx.beginPath();
@@ -376,6 +380,7 @@ function makeCanvas(container, selectBus, selectLine) {
   resize?.observe(canvas);
   if (!resize) window.addEventListener('resize', draw);
   return {
+    projection,
     update(value) { data = value; draw(); },
     zoom(by) { scaleFactor = range(scaleFactor * by, .6, 12); draw(); },
     reset() { center = CENTER; scaleFactor = 1; offset = [0, 0]; draw(); },
@@ -416,6 +421,75 @@ export function makeMap(container, selectBus, selectLine = () => {}) {
   notice.setAttribute('role', 'status');
   notice.hidden = true;
   container.append(notice);
+
+  const pulse = document.createElement('canvas');
+  pulse.className='route-wave';
+  pulse.setAttribute('aria-hidden','true');
+  container.append(pulse);
+  let waveFrame;
+  function stopWave() {
+    cancelAnimationFrame(waveFrame);
+    pulse.hidden=true;
+  }
+  document.addEventListener('visibilitychange', stopWave);
+  reduceMotion.addEventListener('change', stopWave);
+  container.addEventListener('pointerdown',stopWave);
+  window.addEventListener('resize',stopWave);
+
+  function signal(corridor) {
+    stopWave();
+    if (document.hidden || reduceMotion.matches || !onScreen) return;
+    const paths = data.routes.filter(r=>corridor || r.properties.selected).slice(0,12);
+    if (!paths.length || !container.clientWidth || !container.clientHeight) return;
+    if (corridor) {
+      const bounds = routeBounds(paths);
+      if (bounds && ready) map.fitBounds(bounds,{padding:32,maxZoom:14,duration:0});
+      else if (bounds) canvas?.fit(bounds);
+    }
+    const w=container.clientWidth, h=container.clientHeight;
+    const project=ready ? point=>{
+      const {x,y}=map.project(point);
+      return [x,y];
+    } : canvas?.projection(w,h);
+    const ctx=pulse.getContext('2d');
+    if (!ctx || !project || !w || !h) return;
+    const ratio=Math.min(devicePixelRatio,1.5,Math.sqrt(450000/(w*h)));
+    pulse.width=w*ratio;
+    pulse.height=h*ratio;
+    pulse.hidden=false;
+    ctx.scale(ratio,ratio);
+    // Project once per selection, not on each animation frame.
+    const tracks=paths.map(route=>{
+      const path=new Path2D();
+      const points=route.geometry.coordinates.map(project);
+      let length=0;
+      points.forEach(([x,y],i)=>{
+        if (!i) return path.moveTo(x,y);
+        path.lineTo(x,y);
+        length+=Math.hypot(x-points[i-1][0],y-points[i-1][1]);
+      });
+      return {path,length};
+    });
+    const start=performance.now();
+    function sweep(now) {
+      const t=Math.max(0,(now-start)/1250);
+      if (t>=1) return stopWave();
+      ctx.clearRect(0,0,w,h);
+      ctx.lineCap='round';
+      for (const {path,length} of tracks) {
+        if (!length) continue;
+        ctx.setLineDash([length*.22, length*2]);
+        ctx.lineDashOffset=length*(.22-t*1.22);
+        for (const [width,color] of [[12,'#39fff477'],[4,'#fffbd1']]) {
+          ctx.strokeStyle=color;
+          ctx.lineWidth=width;
+          ctx.stroke(path);
+        }
+      }
+      waveFrame=requestAnimationFrame(sweep);
+    }
+    waveFrame=requestAnimationFrame(sweep);
+  }
 
   function updateLayers(keys = Object.keys(data)) {
     if (!onScreen || document.hidden) return;
@@ -535,6 +609,7 @@ export function makeMap(container, selectBus, selectLine = () => {}) {
             stopPopup?.remove();
             stopPopup = new maplibre.Popup({closeButton: true}).setLngLat(stop.geometry.coordinates)
               .setText(stop.properties.nome).addTo(map);
+            stopPopup.getElement().classList.add('panel-reveal');
           } else if (route) {
             selectLine(route.properties.line);
             stopPopup?.remove();
@@ -562,6 +637,7 @@ export function makeMap(container, selectBus, selectLine = () => {}) {
   start();
 
   return {
+    signal,
     update(next) {
       latest = next;
       data = mapFeatures(next, preset);

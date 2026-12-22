@@ -78,6 +78,27 @@ function setStatus(status) {
   }[status];
 }
 
+function highlight(corridor=false) {
+  const line=$('linha').value || visible.find(bus=>bus.id===selected)?.letreiro;
+  const panel=$('stops');
+  const route=routeIndex.get(line)?.find(item=>item.paradas?.length && matchRoute(item));
+  const stops=(route?.paradas ?? []).map(id=>geographic.paradas[id]?.nome).filter(Boolean);
+  panel.hidden=!stops.length;
+  panel.open=false;
+  $('stop-label').textContent=[route?.destino,stops.length+' paradas'].filter(Boolean).join(' · ');
+  const items=document.createDocumentFragment();
+  for(const stop of stops) add(items,'li',stop);
+  $('stop-names').replaceChildren(items);
+  if (motion.matches || document.hidden) return;
+  view.signal(corridor);
+  document.querySelectorAll('.metrics > div').forEach((card,i)=>{
+    card.getAnimations().forEach(a=>a.cancel());
+    card.animate([0,-10,5,-2.5,1,0].map(y=>({transform:'translateY('+y+'px)'})),
+      {duration:650,delay:i*50,easing:'ease-out'});
+  });
+  $('detail').animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0)'}],{duration:480,easing:'ease-out'});
+}
+
 function selectLine(id) {
   if (!labels.has(id)) return;
   if ($('line-search')) $('line-search').value = '';
@@ -87,6 +108,7 @@ function selectLine(id) {
   if (tracks.get(selected)?.letreiro !== id) selected = undefined;
   page = 0;
   render();
+  highlight();
 }
 
 function selectBus(id) {
@@ -98,6 +120,7 @@ function selectBus(id) {
     button.closest('tr').toggleAttribute('data-selected', button.dataset.bus === id);
   }
   renderSelection();
+  highlight();
 }
 
 function matchRoute(route) {
@@ -203,8 +226,7 @@ function average(values) {
   return valid.length ? valid.reduce((total, value) => total + value, 0) / valid.length : null;
 }
 
-function renderAnalytics(line, selectedZone) {
-  const routes = filteredRoutes();
+function renderAnalytics(line, selectedZone, routes) {
   const planned = new Map();
   for (const route of routes) {
     if (Number.isFinite(route.headway)) planned.set(`${route.linha}/${route.sentido ?? ''}`, route.headway);
@@ -230,10 +252,19 @@ function renderAnalytics(line, selectedZone) {
         speeds.push(bus.velocidade);
       }
     }
-    return {name, mean: average(speeds)};
+    return {key, name, mean: average(speeds)};
   }).sort((a, b) => (b.mean ?? -1) - (a.mean ?? -1));
-  for (const {name, mean} of ranking.slice(0, 8)) {
-    const row = add(zones, 'div', '');
+  for (const {key, name, mean} of ranking.slice(0, 8)) {
+    const row = add(zones, 'button', '');
+    row.type='button';
+    row.setAttribute('aria-label','Selecionar corredor '+name);
+    row.addEventListener('click',()=>{
+      $('linha').value='';
+      $('line-search').value='';
+      updateLineOptions();
+      $('corridor').value=key;
+      $('corridor').dispatchEvent(new Event('change'));
+    });
     row.className = 'zone-row';
     add(row, 'span', name);
     const flow = mean < 14 ? 'Lento' : mean <= 22 ? 'Moderado' : 'Livre';
@@ -299,12 +330,13 @@ function render() {
   const zone = $('zona').value;
   const projected = plannedMode() && geographic.gtfs?.calendario;
   dashboardUsesGrade = plannedMode();
-  visible = displayedFleet();
-  const length = filteredRoutes().reduce((sum, route) => sum + (route.extensao_km ?? 0), 0);
+  const routes = filteredRoutes();
+  visible = displayedFleet(routes);
+  const length = routes.reduce((sum, route) => sum + (route.extensao_km ?? 0), 0);
   $('network-length').textContent = `${numberFormat.format(length)} km`;
   $('fleet-label').textContent = projected ? 'Viagens previstas em curso' : 'Ônibus monitorados';
   $('speed-label').textContent = projected ? 'Velocidade pela grade' : 'Velocidade média';
-  renderAnalytics(line, zone);
+  renderAnalytics(line, zone, routes);
   const summary = summarize(visible);
   $('count').textContent = received || projected ? numberFormat.format(summary.count) : '—';
   $('summary').textContent = projected ? `${numberFormat.format(summary.count)} viagens da grade` : received ? `${numberFormat.format(summary.count)} ônibus no recorte` : '';
@@ -484,8 +516,10 @@ async function refresh() {
 for (const [key, name] of corridors) $('corridor').append(new Option(name, key));
 for (const id of ['linha', 'zona', 'corridor', 'route-type']) {
   $(id).addEventListener('change', () => {
+    selected=undefined;
     page = 0;
     render();
+    highlight(!$('linha').value && Boolean($('corridor').value));
   });
 }
 $('previous').addEventListener('click', () => { page--; render(); });
@@ -519,7 +553,7 @@ setCamera(initialPitch());
 $('line-search')?.addEventListener('input', () => {
   page = 0;
   clearTimeout(searchTimer);
-  searchTimer = setTimeout(() => { updateLineOptions(); render(); }, 75);
+  searchTimer = setTimeout(() => { updateLineOptions(); render(); $('stops').hidden=true; }, 75);
 });
 let searchTimer;
 const cameraButtons = [...document.querySelectorAll('[data-camera]')];
@@ -580,7 +614,7 @@ if (typeof IntersectionObserver === 'function') {
   new IntersectionObserver(([entry]) => { stageVisible = entry.isIntersecting; }).observe($('map'));
 }
 let tick = 0;
-setInterval(() => {
+function advanceFleet() {
   if (paused || document.hidden) return;
   updateClock();
   if (!stageVisible) return;
@@ -588,4 +622,11 @@ setInterval(() => {
   visible = displayedFleet();
   view.updateFleet(visible, selected);
   if (++tick % 10 === 0) render();
-}, 1000);
+}
+let fleetTimer;
+function syncFleet(){
+  clearInterval(fleetTimer);
+  if (!document.hidden) fleetTimer=setInterval(advanceFleet,1000);
+}
+document.addEventListener('visibilitychange',syncFleet);
+syncFleet();

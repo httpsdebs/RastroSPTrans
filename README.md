@@ -9,6 +9,10 @@
 Mapa dos trajetos programados e das últimas posições disponíveis dos ônibus municipais.<br>
 Filtre por linha e selecione um veículo no mapa ou na tabela.
 
+## Interação
+
+Selecione uma linha ou um corredor para acompanhar um pulso no traçado e o movimento dos indicadores. Abra a lista de paradas do itinerário quando houver dados GTFS. O pulso acompanha o caminho da linha e não indica a posição de um ônibus.
+
 ## Tecnologias
 
 JavaScript, WebGL, GTFS.
