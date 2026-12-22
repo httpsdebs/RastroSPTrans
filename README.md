@@ -1,16 +1,23 @@
-# Rastro · Ônibus de São Paulo
+![Rastro SPTrans — Ônibus de São Paulo](./assets/cover.svg)
 
-Painel de mobilidade urbana para explorar os trajetos programados dos ônibus municipais e consultar as últimas posições disponíveis. Filtre pelo número ou nome da linha, alterne entre a vista de cima e a vista inclinada e selecione um ônibus no mapa ou na tabela para ver seus detalhes. O horário da coleta aparece no cabeçalho.
+# Rastro SPTrans
 
-## Abrir no computador
+**[Demonstração ao vivo (GitHub Pages)](https://httpsdebs.github.io/RastroSPTrans/)**
 
-Execute na raiz do projeto.
+## O que é
 
-```sh
-python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
-```
+Mapa dos trajetos programados e das últimas posições disponíveis dos ônibus municipais.<br>
+Filtre por linha e selecione um veículo no mapa ou na tabela.
 
-Abra [localhost:8000](http://127.0.0.1:8000/). O site usa HTML, CSS e JavaScript sem etapa de compilação. Mapa, fontes remotas e atualização dos dados dependem das respectivas fontes externas. A tabela continua acessível pelo teclado. Se WebGL estiver indisponível ou a opção de reduzir movimento estiver ativa, o mapa usa a vista 2D.
+## Tecnologias
+
+JavaScript, WebGL, GTFS.
+
+## Execução local
+
+Na raiz do repositório, execute `python3 -m http.server 8000 --directory docs` e abra [localhost:8000](http://localhost:8000/).
+
+O site usa HTML, CSS e JavaScript sem etapa de compilação. Mapa, fontes remotas e atualização dos dados dependem das respectivas fontes externas. A tabela continua acessível pelo teclado. Se WebGL estiver indisponível ou a opção de reduzir movimento estiver ativa, o mapa usa a vista 2D.
 
 ## Fontes e créditos
 
