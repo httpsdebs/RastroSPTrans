@@ -16,7 +16,7 @@
 <body>
   <a class="skip" href="#frota">Pular para a tabela de ônibus</a>
   <header class="top">
-    <a class="brand" href="./"><span aria-hidden="true">☄</span> Rastro</a>
+    <a class="brand" href="./"><svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><path d="M3 18H10L20 4H27" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="3" cy="18" r="3" fill="currentColor"/><circle cx="27" cy="4" r="3" fill="currentColor"/></svg> Rastro</a>
     <div class="location">São Paulo <span aria-hidden="true">/</span> Mobilidade urbana</div>
     <div class="top-actions">
       <div id="status" class="status" role="status">Carregando malha GTFS…</div>
@@ -60,7 +60,7 @@
           <p class="notice" id="notice">Abrindo trajetos e paradas da SPTrans.</p>
           <div class="filters">
             <label class="search-label">Buscar linha <input id="line-search" type="search" placeholder="Número ou nome"></label>
-            <label>Corredor ou linha <select id="linha"><option value="">Todas as linhas</option></select></label>
+            <label>Linha de ônibus <select id="linha"><option value="">Todas as linhas</option></select></label>
             <label>Corredor <select id="corridor"><option value="">Todos</option></select></label>
             <label>Zona aproximada <select id="zona"><option value="">Todas as zonas</option><option>Centro</option><option>Norte</option><option>Sul</option><option>Leste</option><option>Oeste</option><option>Inter-regional</option></select></label>
             <label>Tipo <select id="route-type"><option value="">Todos os tipos</option><option value="estrutural">Estrutural / Corredor</option><option value="local">Local / Bairro</option></select></label>
@@ -112,7 +112,7 @@
       </nav>
     </section>
   </main>
-  <footer><span>Rastro · Projeto de portfólio</span><span id="credits">Posições e itinerários · SPTrans</span></footer>
+  <footer><span>Rastro · Ônibus municipais de São Paulo</span><span id="credits">Posições e itinerários · SPTrans</span></footer>
   <dialog id="method-dialog" aria-labelledby="method-title">
     <form method="dialog"><button type="submit">Fechar</button></form>
     <h2 id="method-title">Arquitetura</h2>

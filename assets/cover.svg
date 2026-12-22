@@ -1,15 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 248" role="img" aria-labelledby="title desc">
-  <title id="title">Rastro SPTrans</title>
-  <desc id="desc">Ônibus de São Paulo</desc>
-  <rect width="960" height="248" rx="24" fill="#091530"/>
-  <g font-family="Arial, sans-serif" fill="#59ebba">
-    <text x="44" y="56" font-size="18" font-weight="bold" letter-spacing="4">HTTPSDEBS / 03</text>
-    <text x="42" y="134" font-size="54" font-weight="bold" fill="#ffffff">Rastro SPTrans</text>
-    <text x="44" y="191" font-size="29">Ônibus de São Paulo</text>
-    <g transform="translate(827 124)">
-      <rect x="-85" y="-85" width="170" height="170" rx="42" transform="rotate(-20)" fill="none" stroke="currentColor" color="#59ebba" stroke-width="2"/>
-      <circle r="70"/>
-      <text y="15" font-size="44" font-weight="bold" text-anchor="middle" fill="#091530">SP</text>
-    </g>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 240" width="1000" height="240"><title>Rastro SPTrans — Linhas e corredores de São Paulo</title><rect width="1000" height="240" fill="#0e1c2c"/><g transform="translate(806 120)"><path d="M-175 72H-68L58 -54H197" fill="none" stroke="#54ddc1" stroke-width="13"/><path d="M-132 -130V-34L-22 76H200" fill="none" stroke="#ff6489" stroke-width="12"/><circle cx="-132" cy="-34" r="11" fill="#f2f8ff"/><circle cx="-132" cy="-34" r="6" fill="#0e1c2c"/><circle cx="-68" cy="72" r="11" fill="#f2f8ff"/><circle cx="-68" cy="72" r="6" fill="#0e1c2c"/><circle cx="-1" cy="5" r="11" fill="#f2f8ff"/><circle cx="-1" cy="5" r="6" fill="#0e1c2c"/><circle cx="58" cy="-54" r="11" fill="#f2f8ff"/><circle cx="58" cy="-54" r="6" fill="#0e1c2c"/><circle cx="122" cy="76" r="11" fill="#f2f8ff"/><circle cx="122" cy="76" r="6" fill="#0e1c2c"/></g><text x="45" y="122" font-family="sans-serif" font-size="60" font-weight="bold" fill="#f2f8ff">Rastro SPTrans</text><text x="48" y="171" font-family="sans-serif" font-size="21" fill="#f2f8ff">Linhas e corredores de São Paulo</text></svg>

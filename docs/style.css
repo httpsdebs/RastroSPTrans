@@ -109,10 +109,10 @@ button:hover,select:hover {
   justify-self: start;
 }
 
-.brand span {
+.brand svg {
   color: var(--cyan);
-  font-size: 1.3rem;
-  margin-right: 5px;
+  vertical-align:middle;
+  margin-right:5px;
 }
 
 .location {
